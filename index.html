@@ -472,7 +472,7 @@ function openViewer(id){ if(!infoInit){ infoInit=true; if(innerWidth<700){ $('#v
   history.pushState({v:1},''); show(); }
 function closeViewer(fromPop){ if(!V.open) return; V.open=false; stopInertia(); viewer.hidden=true; V.ptr.clear(); V.g=null; if(!fromPop&&history.state?.v) popBack(); }
 function nav(d){ if(V.busy) return; if(d>0?!hasNext():!hasPrev()){ setTrack(-d*30,true); setTimeout(()=>setTrack(0,true),160); return; }
-  V.busy=true; stopInertia(); setTrack(-d*SW(),true);
+  V.busy=true; stopInertia(); setTrack(-d*SW(),true); drawInfo(V.i+d);
   setTimeout(()=>{ if(d>0) slides.push(slides.shift()); else slides.unshift(slides.pop()); V.i+=d; placeSlides(); setTrack(0,false);
     slides.forEach((sl,k)=>{ const r=at(k-1); if(sl.dataset.id!==(r?.id||'')) fillSlide(sl,r); else { const im=sl.firstElementChild; im.style.transition='none'; im.style.transform=''; } });
     V.s=1; V.x=0; V.y=0; V.cid=cur()?.id; drawInfo(); refreshFull(); V.busy=false; }, 330); }
@@ -498,7 +498,7 @@ stage.addEventListener('pointermove',e=>{ if(!V.ptr.has(e.pointerId)||!V.g) retu
     let s2=g.s*d/g.d; if(s2<1) s2=1-(1-s2)*0.45; if(s2>8) s2=8+(s2-8)*0.25;
     const [px,py]=rel(g.m.x,g.m.y); V.s=s2; V.x=px-(px-g.x)*(s2/g.s)+(m.x-g.m.x); V.y=py-(py-g.y)*(s2/g.s)+(m.y-g.m.y); zset(false); return; }
   if(pts.length!==1) return; const p=pts[0], dx=p.x-g.p0[0].x, dy=p.y-g.p0[0].y; g.hist.push({t:performance.now(),x:p.x,y:p.y}); if(g.hist.length>8) g.hist.shift();
-  if(!g.mode){ if(Math.hypot(dx,dy)<8) return; g.mode=V.s>1.02?'pan':Math.abs(dx)>Math.abs(dy)?'swipe':dy>0?'dismiss':'up'; if(g.mode==='swipe'||g.mode==='dismiss') viewer.classList.add('drag'); }
+  if(!g.mode){ if(Math.hypot(dx,dy)<8) return; g.mode=V.s>1.02?'pan':Math.abs(dx)>Math.abs(dy)?'swipe':dy>0?'dismiss':'up'; if(g.mode==='dismiss') viewer.classList.add('drag'); }
   if(g.mode==='pan'){ const {mx,my}=bounds(V.s); V.x=rubber(g.x+dx,mx); V.y=rubber(g.y+dy,my); zset(false); }
   else if(g.mode==='swipe'){ const edge=(dx>0&&!hasPrev())||(dx<0&&!hasNext()); setTrack(edge?dx*0.3:dx,false); }
   else if(g.mode==='dismiss'){ const k=Math.min(1,Math.max(0,dy)/stage.clientHeight); curImg().style.transform=`translate(${dx*0.6}px,${Math.max(0,dy)}px) scale(${1-k*0.35})`; vbg.style.transition='none'; vbg.style.opacity=String(Math.max(0,1-k*1.6)); }
@@ -529,8 +529,8 @@ $('#vsave').onclick=()=>{ const r=cur(); if(!r) return; const e=prepBlob(r);
   if(!e.ready){ banner('Görsel hazırlanıyor, bir saniye sonra tekrar dokun.'); return; }
   if(navigator.canShare&&navigator.canShare({files:[e.file]})){ navigator.share({files:[e.file]}).catch(()=>{}); return; }
   const a=document.createElement('a'); a.href=URL.createObjectURL(e.file); a.download=e.file.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000); };
-function drawInfo(){ const r=cur(); if(!r) return;
-  $('#vtitle').innerHTML=`<b>${esc(r.camera||r.name)}</b> · ${V.i+1}/${listIds.length}`;
+function drawInfo(i=V.i){ const r=S.renders.get(listIds[i]); if(!r) return;
+  $('#vtitle').innerHTML=`<b>${esc(r.camera||r.name)}</b> · ${i+1}/${listIds.length}`;
   $('#vfav').setAttribute('aria-pressed',!!r.fav);
   $('#vcmp').hidden=!r.grp||projRenders(r.project).filter(x=>x.grp===r.grp).length<2;
   const g=S.groups.get(r.grp), ue=r.software==='Unreal';
