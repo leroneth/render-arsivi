@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Render Arşivi</title>
 <meta name="description" content="Kişisel render arşivi: projeler, kamera açıları, tam ekran görüntüleyici.">
-<meta name="theme-color" content="#151514">
+<meta name="theme-color" content="#121211">
+<meta name="color-scheme" content="dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -13,463 +14,521 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap">
 <script src="config.js"></script>
 <style>
-/* VOICE: quiet studio tool; the renders do the talking.
-   IDEA: a contact sheet on a light table, by day and by camera as film strips over time.
-   PICTURE: the renders themselves, edge to edge.
-   COLOUR and TYPE: graphite at night, paper white by day, one Blender-orange accent; Schibsted Grotesk.
-   LAYOUT: thin top bar, project title with stats, grid or strips; black full-screen viewer and compare. */
-:root{color-scheme:light dark;--bg:light-dark(#f3f2ef,#151514);--card:light-dark(#fff,#1f1e1c);--ink:light-dark(#191817,#eceae6);--mute:light-dark(#6d6a64,#9a968e);--line:light-dark(#dedbd4,#2e2c29);--acc:#e8790d;--accInk:light-dark(#b85a00,#ff9a3c);--st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom)}
+/* VOICE: a quiet, car-dashboard-calm gallery; renders carry the colour, chrome stays flat.
+   IDEA: a darkroom light table: projects as covered folders, frames as a tight contact sheet.
+   PICTURE: the renders themselves, edge to edge in a square sheet or wide frames.
+   COLOUR and TYPE: graphite surfaces, Blender-orange as the only accent; Schibsted Grotesk, big titles, small labels.
+   LAYOUT: flat top bar, large title, content; actions live in bottom sheets; no blur, no scrollbars, no round buttons. */
+:root{color-scheme:dark;--bg:#121211;--s1:#1b1a18;--s2:#252421;--s3:#302e2b;--ink:#efede9;--mute:#8e8a83;--line:#2a2825;--acc:#e8790d;--accInk:#ff9a3c;--st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom);--px:max(16px,4vw)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html{background:var(--bg)}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+html,body{margin:0;height:100%;background:var(--bg);overflow:hidden}
+body{color:var(--ink);font:16px/1.45 "Schibsted Grotesk",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overscroll-behavior:none}
+*{scrollbar-width:none}*::-webkit-scrollbar{display:none;width:0;height:0}
 button,select,input{font:inherit;color:inherit}
-button{cursor:pointer}
-.btn{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:500;white-space:nowrap}
-.btn.pri{background:var(--acc);border-color:var(--acc);color:#1a1000;font-weight:700}
+button{cursor:pointer;-webkit-user-select:none;user-select:none}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:10px;border:0;background:var(--s2);font-size:15px;font-weight:600;white-space:nowrap}
+.btn.pri{background:var(--acc);color:#1a1000}
+.ib{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:10px;border:0;background:transparent;color:var(--ink)}
+.ib:active,.btn:active{opacity:.7}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<style>
-.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;padding:calc(var(--st) + 8px) max(4vw,14px) 8px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
-.logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:17px;margin-right:4px;white-space:nowrap}
-.logo i{width:22px;height:16px;border-radius:3px;background:var(--acc);box-shadow:4px -4px 0 -1px color-mix(in srgb,var(--acc) 45%,transparent)}
-.chips{display:flex;gap:6px;overflow-x:auto;flex:1;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
-.chip{flex:none;min-height:36px;padding:0 13px;border-radius:99px;border:1px solid var(--line);background:transparent;font-size:14px}
-.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.ib{flex:none;width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:transparent;font-size:18px;display:grid;place-items:center}
-.spin{animation:sp 1s linear infinite}@keyframes sp{to{rotate:360deg}}
-.banner{margin:12px max(4vw,14px) 0;padding:12px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:14px;display:flex;gap:10px;align-items:center}
-.banner p{margin:0;flex:1}.banner button{all:unset;cursor:pointer;color:var(--mute);font-size:20px;padding:0 4px}
-</style>
-<header class="top" id="top" hidden>
-  <div class="logo"><i></i><span>Renderlar</span></div>
-  <nav class="chips" id="chips" aria-label="Projeler"></nav>
-  <button class="ib" id="refBtn" aria-label="Yenile">↻</button>
-  <button class="ib" id="setBtn" aria-label="Ayarlar">⋯</button>
-</header>
-<div class="banner" id="banner" hidden><p id="bannerText"></p><button id="bannerX" aria-label="Kapat">×</button></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19h14"/></symbol>
+  <symbol id="i-cmp" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M12 3v18"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 11v5M12 8v.01"/></symbol>
+  <symbol id="i-view" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><rect x="14" y="5" width="4" height="4" rx="1"/><rect x="8" y="15" width="4" height="4" rx="1"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></symbol>
+  <symbol id="i-ref" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.1-5M19 4v4h-4"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="9" r="3.5"/><path d="M5 19c1.4-3 4-4.5 7-4.5s5.6 1.5 7 4.5"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24"><path d="M7 7h12l-3-3M17 17H5l3 3"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></symbol>
+</svg>
 
 <style>
-.login{min-height:100svh;display:grid;place-items:center;padding:calc(var(--st) + 24px) 20px calc(var(--sb) + 24px)}
+#scroller{position:fixed;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:4px;padding:calc(var(--st) + 6px) calc(var(--px) - 10px) 6px;background:var(--bg);border-bottom:1px solid transparent;transition:border-color .2s}
+.top.lined{border-color:var(--line)}
+.top .ttl{flex:1;font-weight:700;font-size:16px;text-align:center;opacity:0;transition:opacity .2s;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.top.lined .ttl{opacity:1}
+.top .back{display:inline-flex;align-items:center;gap:2px;height:44px;padding:0 10px 0 2px;border:0;background:transparent;color:var(--accInk);font-size:16px;font-weight:500;border-radius:10px}
+.banner{margin:8px var(--px) 0;padding:12px 14px;border-radius:12px;background:var(--s2);font-size:14px;display:flex;gap:10px;align-items:center}
+.banner p{margin:0;flex:1}
+.hero{padding:6px var(--px) 14px}
+.hero h1{margin:0;font-size:clamp(34px,8vw,52px);line-height:1.02;font-weight:800;letter-spacing:-.03em;text-wrap:balance}
+.hero h1 button{all:unset;cursor:pointer}
+.hero .sub{color:var(--mute);font-size:15px;margin-top:6px;display:flex;flex-wrap:wrap;gap:2px 14px}
+.hero .sub b{color:var(--ink);font-weight:600}
+</style>
+<div id="scroller">
+<header class="top" id="top" hidden>
+  <button class="back" id="backBtn" hidden><svg class="i"><use href="#i-back"/></svg>Projeler</button>
+  <span id="topSpacer" style="width:44px"></span>
+  <div class="ttl" id="topTitle"></div>
+  <button class="ib" id="refBtn" aria-label="Yenile"><svg class="i"><use href="#i-ref"/></svg></button>
+  <button class="ib" id="rightBtn" aria-label="Seçenekler"><svg class="i"><use href="#i-user"/></svg></button>
+</header>
+<div class="banner" id="banner" hidden><p id="bannerText"></p><button class="ib" id="bannerX" aria-label="Kapat" style="width:32px;height:32px"><svg class="i"><use href="#i-x"/></svg></button></div>
+
+<style>
+.login{min-height:100dvh;display:grid;place-items:center;padding:calc(var(--st) + 24px) 22px calc(var(--sb) + 24px)}
 .lbox{width:min(380px,100%)}
-.lbox .mark{width:64px;height:64px;border-radius:16px;background:url(icon-180.png) center/cover;margin-bottom:20px}
-.lbox h1{font-size:34px;line-height:1.05;margin:0 0 6px;font-weight:800;letter-spacing:-.02em}
-.lbox p{color:var(--mute);margin:0 0 20px}
-.lbox label{display:block;font-size:13px;color:var(--mute);margin:12px 0 4px}
-.lbox input{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-size:16px}
-.lbox .btn{width:100%;min-height:50px;margin-top:20px;font-size:16px}
-.lbox .err{color:#d33;font-size:14px;margin-top:12px}
+.lbox .mark{width:64px;height:64px;border-radius:14px;background:url(icon-180.png) center/cover;margin-bottom:22px}
+.lbox h1{font-size:38px;line-height:1.02;margin:0 0 8px;font-weight:800;letter-spacing:-.03em}
+.lbox p{color:var(--mute);margin:0 0 22px}
+.fld{display:block;font-size:13px;color:var(--mute);margin:14px 0 6px}
+.inp{width:100%;min-height:50px;border-radius:10px;border:1px solid var(--line);background:var(--s1);padding:0 14px;font-size:16px;outline:none}
+.inp:focus{border-color:var(--acc)}
+.lbox .btn{width:100%;min-height:52px;margin-top:22px;font-size:16px}
+.err{color:#ff6b5e;font-size:14px;margin-top:12px}
 </style>
 <section class="login" id="login" hidden>
   <form class="lbox" id="loginForm">
     <div class="mark"></div>
     <h1>Render Arşivi</h1>
-    <p>Supabase hesabınla bir kere giriş yap, bu cihaz hatırlar.</p>
-    <div id="srvFields">
-      <label for="lUrl">Supabase proje URL’si</label><input id="lUrl" inputmode="url" autocomplete="off" placeholder="https://xxxx.supabase.co">
-      <label for="lKey">Publishable / anon key</label><input id="lKey" autocomplete="off">
-    </div>
-    <label for="lMail">E-posta</label><input id="lMail" type="email" autocomplete="username">
-    <label for="lPass">Şifre</label><input id="lPass" type="password" autocomplete="current-password">
+    <p>Bir kere giriş yap, bu cihaz hatırlar.</p>
+    <div id="srvFields"><label class="fld" for="lUrl">Supabase URL</label><input class="inp" id="lUrl" inputmode="url" autocomplete="off"><label class="fld" for="lKey">Publishable key</label><input class="inp" id="lKey" autocomplete="off"></div>
+    <label class="fld" for="lMail">E-posta</label><input class="inp" id="lMail" type="email" autocomplete="username">
+    <label class="fld" for="lPass">Şifre</label><input class="inp" id="lPass" type="password" autocomplete="current-password">
     <button class="btn pri" type="submit" id="lBtn">Giriş yap</button>
     <div class="err" id="lErr" hidden></div>
   </form>
 </section>
 
 <style>
-.head{padding:clamp(20px,3vw,40px) max(4vw,14px) 8px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end}
-.head h1{margin:0;font-size:clamp(30px,4.4vw,48px);line-height:1.05;font-weight:800;letter-spacing:-.025em;text-wrap:balance;flex:1 1 100%}
-.head h1 button{all:unset;cursor:text;border-radius:6px}
-.stats{display:flex;flex-wrap:wrap;gap:4px 20px;flex:1 1 auto;color:var(--mute);font-size:15px}
-.stats strong{color:var(--ink);font-weight:700;font-size:17px;margin-right:4px;font-variant-numeric:tabular-nums}
-.tools{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.seg button{min-height:38px;padding:0 13px;border:0;background:transparent;font-size:14px}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.tog{min-height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:transparent;font-size:14px;white-space:nowrap}.tog[aria-pressed=true]{border-color:var(--acc);color:var(--accInk)}
-main{padding:0 max(4vw,14px) calc(var(--sb) + 60px)}
-.day{margin-top:24px}.day h2,.cam h2{font-size:15px;font-weight:700;margin:0 0 10px;display:flex;gap:10px;align-items:baseline}
-.day h2 span,.cam h2 span{color:var(--mute);font-weight:400;font-size:14px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--cw),1fr));gap:var(--gap)}
-body{--cw:min(240px,44vw);--gap:10px;--sw:clamp(220px,30vw,360px)}
-body.d-l{--cw:min(440px,100%);--gap:14px;--sw:clamp(300px,46vw,560px)}
-body.d-s{--cw:min(150px,29vw);--gap:4px;--sw:clamp(130px,18vw,200px)}
-.card{position:relative;display:block;padding:0;border:0;border-radius:10px;overflow:hidden;background:var(--card);aspect-ratio:16/9;width:100%}
-body.d-s .card{border-radius:5px}
-.card img{width:100%;height:100%;object-fit:cover;display:block}
-.card .cap{position:absolute;inset:auto 0 0 0;padding:18px 9px 6px;font-size:12.5px;color:#fff;text-align:left;background:linear-gradient(transparent,rgba(0,0,0,.66));display:flex;justify-content:space-between;gap:6px}
-body.d-s .card .cap{display:none}
-@media (hover:hover){.card .cap{opacity:0;transition:opacity .2s}.card:hover .cap{opacity:1}}
-.card .cap span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.card .star{position:absolute;top:6px;right:8px;color:var(--acc);font-size:18px;text-shadow:0 1px 3px rgba(0,0,0,.6)}
-body.d-s .card .star{font-size:13px;top:2px;right:4px}
-.cam{margin-top:28px;padding-top:16px;border-top:1px solid var(--line)}
-.cam h2{flex-wrap:wrap;font-size:18px}
-.cam h2 .gn{all:unset;cursor:text;font-weight:800}
-.camtools{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
-.camtools .btn{min-height:34px;font-size:13px;padding:0 11px}
-.camtools select{min-height:34px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:13px;padding:0 8px;max-width:160px}
-.strip{display:flex;gap:var(--gap);overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
-.strip>div{flex:0 0 var(--sw);scroll-snap-align:start}
-.strip .when{font-size:12.5px;color:var(--mute);margin-top:5px;white-space:nowrap}
-body.d-s .strip .when{display:none}
-.empty{max-width:560px;margin:12vh auto;text-align:center;color:var(--mute)}
-.empty h2{color:var(--ink);font-size:24px;margin:0 0 8px}
+.search{margin:0 var(--px) 14px;display:flex;align-items:center;gap:10px;height:44px;padding:0 12px;border-radius:10px;background:var(--s1);color:var(--mute)}
+.search input{all:unset;flex:1;color:var(--ink);font-size:16px}
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px;padding:0 var(--px) calc(var(--sb) + 40px)}
+.pcard{all:unset;cursor:pointer;display:block;border-radius:14px;overflow:hidden;background:var(--s1)}
+.pcard .cov{aspect-ratio:16/9;background:var(--s2) center/cover no-repeat;position:relative}
+.pcard .cov span{position:absolute;left:10px;top:10px;padding:2px 8px;border-radius:6px;font-size:12px;font-weight:700;background:var(--acc);color:#1a1000}
+.pcard .cov span.ue{background:#e9e9e9;color:#111}
+.pcard .pm{padding:12px 14px 14px}
+.pcard h3{margin:0;font-size:20px;font-weight:700;letter-spacing:-.01em}
+.pcard .pm div{color:var(--mute);font-size:14px;margin-top:2px}
+.empty{max-width:480px;margin:14vh auto;padding:0 24px;text-align:center;color:var(--mute)}
+.empty h2{color:var(--ink);font-size:24px;margin:0 0 8px;font-weight:800}
 </style>
-<section class="head" id="head" hidden>
-  <h1><button id="pname" title="Proje ayarları"></button></h1>
-  <div class="stats" id="stats"></div>
-  <div class="tools">
-    <div class="seg" role="group" aria-label="Görünüm"><button data-view="all">Tümü</button><button data-view="cams">Kameralar</button></div>
-    <button class="tog" id="favBtn" aria-pressed="false">★</button>
-    <button class="tog" id="sortBtn"></button>
-    <button class="tog" id="densBtn" aria-label="Kart boyutu"></button>
-  </div>
+<section id="home" hidden>
+  <div class="hero"><h1>Renderlar</h1><div class="sub" id="homeSub"></div></div>
+  <label class="search" id="searchBox" hidden><svg class="i"><use href="#i-search"/></svg><input id="searchIn" placeholder="Proje ara" autocomplete="off"></label>
+  <div class="plist" id="plist"></div>
 </section>
-<main id="main" hidden></main>
+
+<style>
+.bar{display:flex;align-items:center;gap:8px;padding:0 var(--px) 12px}
+.seg{display:inline-flex;padding:3px;border-radius:10px;background:var(--s1)}
+.seg button{min-height:36px;padding:0 16px;border:0;border-radius:8px;background:transparent;font-size:14px;font-weight:600;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--s3);color:var(--ink)}
+.bar .sp{flex:1}
+.bar .ib{background:var(--s1);width:42px;height:42px}
+.bar .ib.on{color:var(--acc)}
+.sec{margin-top:18px}
+.sec h2{display:flex;align-items:baseline;gap:10px;margin:0 0 8px;padding:0 var(--px);font-size:15px;font-weight:700}
+.sec h2 span{color:var(--mute);font-weight:400;font-size:14px}
+.sq{display:grid;grid-template-columns:repeat(var(--cols),1fr);gap:2px}
+.wide{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--ww),1fr));gap:8px;padding:0 var(--px)}
+.t{position:relative;display:block;padding:0;border:0;background:var(--s1);width:100%;overflow:hidden}
+.sq .t{aspect-ratio:1}
+.wide .t{aspect-ratio:16/9;border-radius:8px}
+.t img{width:100%;height:100%;object-fit:cover;display:block}
+.t .st{position:absolute;right:5px;bottom:4px;width:14px;height:14px;color:var(--acc);fill:var(--acc);stroke:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.7))}
+.wide .t .cap{position:absolute;inset:auto 0 0 0;padding:16px 10px 7px;font-size:12.5px;color:#fff;text-align:left;background:linear-gradient(transparent,rgba(0,0,0,.7));display:flex;justify-content:space-between;gap:6px}
+.wide .t .cap span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wide .t .st{left:8px;top:7px;right:auto;bottom:auto}
+.ang{margin-top:24px}
+.ang .ah{display:flex;align-items:center;gap:8px;padding:0 calc(var(--px) - 8px) 8px var(--px)}
+.ang .ah div{flex:1}
+.ang .ah b{display:block;font-size:18px;font-weight:700}
+.ang .ah small{color:var(--mute);font-size:13.5px}
+.ang .ah .btn{min-height:36px;padding:0 12px;font-size:13.5px;background:var(--s1)}
+.strip{display:flex;gap:var(--sgap);overflow-x:auto;scroll-snap-type:x mandatory;padding:0 var(--px);scroll-padding:0 var(--px)}
+.strip>.t{flex:0 0 var(--sw);scroll-snap-align:start}
+.strip.sqs>.t{aspect-ratio:1;border-radius:6px}
+.strip.ws>.t{aspect-ratio:16/9;border-radius:8px}
+.pfoot{height:calc(var(--sb) + 40px)}
+</style>
+<section id="proj" hidden>
+  <div class="hero"><h1><button id="pname"></button></h1><div class="sub" id="psub"></div></div>
+  <div class="bar">
+    <div class="seg" role="group" aria-label="Görünüm"><button data-view="all">Tümü</button><button data-view="cams">Açılar</button></div>
+    <span class="sp"></span>
+    <button class="ib" id="favBtn" aria-label="Sadece favoriler"><svg class="i"><use href="#i-star"/></svg></button>
+    <button class="ib" id="viewBtn" aria-label="Görünüm ayarları"><svg class="i"><use href="#i-view"/></svg></button>
+  </div>
+  <div id="pbody"></div>
+  <div class="pfoot"></div>
+</section>
+</div>
 
 <style>
 .ov{position:fixed;inset:0;z-index:20;background:#000;color:#eee;overflow:hidden;touch-action:none}
 .vstage{position:absolute;inset:0;touch-action:none}
 .vstage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform-origin:center;will-change:transform;user-select:none;-webkit-user-select:none;-webkit-user-drag:none;-webkit-touch-callout:none}
-.vtop{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:8px;padding:calc(var(--st) + 8px) 12px 26px;background:linear-gradient(rgba(0,0,0,.7),transparent);transition:opacity .2s;z-index:2}
-.vtop .t{flex:1;font-size:14px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.vtop .t b{font-weight:700}
-.vb{min-width:44px;min-height:44px;border-radius:22px;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:17px;padding:0 12px;white-space:nowrap}
+.vtop{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:6px;padding:calc(var(--st) + 6px) 10px 22px;background:linear-gradient(rgba(0,0,0,.65),transparent);transition:opacity .2s;z-index:2}
+.vtop .t1{flex:1;font-size:14px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding-left:4px}.vtop .t1 b{font-weight:700}
+.vb{display:inline-grid;place-items:center;width:42px;height:42px;border-radius:10px;border:0;background:rgba(255,255,255,.12);color:#fff}
 .vb[aria-pressed=true]{color:var(--acc)}
-.vnav{position:absolute;top:50%;translate:0 -50%;width:48px;height:72px;border:0;border-radius:10px;background:rgba(255,255,255,.08);color:#fff;font-size:26px;z-index:2}
-.vnav.p{left:10px}.vnav.n{right:10px}
+.vb.fav[aria-pressed=true] svg{fill:var(--acc);stroke:var(--acc)}
+.vnav{position:absolute;top:50%;translate:0 -50%;width:44px;height:72px;border:0;border-radius:10px;background:rgba(255,255,255,.08);color:#fff;z-index:2;display:grid;place-items:center}
+.vnav.p{left:10px}.vnav.n{right:10px}.vnav.n svg{rotate:180deg}
 @media (hover:none){.vnav{display:none}}
 #viewer.off .vtop,#viewer.off .vnav,#viewer.off .vinfo{opacity:0;pointer-events:none}
-.vinfo{position:absolute;right:12px;bottom:calc(var(--sb) + 12px);width:min(340px,calc(100% - 24px));max-height:65%;overflow:auto;background:rgba(24,24,22,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:14px;padding:14px 16px;font-size:14px;transition:opacity .2s;z-index:2}
-.vinfo dl{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;margin:0}
-.vinfo dt{color:#9a968e}.vinfo dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.vinfo select{width:100%;min-height:42px;margin-top:12px;border-radius:9px;background:#2a2926;border:1px solid #3a3834;color:#eee;padding:0 8px;font-size:16px}
+.vinfo{position:absolute;left:10px;right:10px;bottom:calc(var(--sb) + 10px);margin-left:auto;width:min(360px,calc(100% - 20px));max-height:62%;overflow:auto;background:rgba(27,26,24,.96);border-radius:14px;padding:14px 16px;font-size:14px;transition:opacity .2s;z-index:2}
+.vinfo dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0}
+.vinfo dt{color:var(--mute)}.vinfo dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.vinfo .gbtn{width:100%;margin-top:12px;justify-content:space-between;background:var(--s2);color:var(--ink)}
+.vinfo .gbtn small{color:var(--mute);font-weight:500}
 .sw{display:inline-block;padding:1px 7px;border-radius:5px;background:var(--acc);color:#1a1000;font-weight:700;font-size:12px}.sw.ue{background:#e9e9e9;color:#111}
 </style>
 <div id="viewer" class="ov" hidden role="dialog" aria-label="Render görüntüleyici">
   <div class="vstage" id="vstage"><img id="vimg" alt=""></div>
   <div class="vtop">
-    <button class="vb" id="vclose" aria-label="Kapat">✕</button>
-    <div class="t" id="vtitle"></div>
-    <button class="vb" id="vcmp" aria-label="Karşılaştır">⇆</button>
-    <button class="vb" id="vsave" aria-label="Kaydet">⤓</button>
-    <button class="vb" id="vfav" aria-label="Favori">★</button>
-    <button class="vb" id="vinfoBtn" aria-label="Bilgi" aria-pressed="true">i</button>
+    <button class="vb" id="vclose" aria-label="Kapat"><svg class="i"><use href="#i-x"/></svg></button>
+    <div class="t1" id="vtitle"></div>
+    <button class="vb" id="vcmp" aria-label="Karşılaştır"><svg class="i"><use href="#i-cmp"/></svg></button>
+    <button class="vb" id="vsave" aria-label="Kaydet"><svg class="i"><use href="#i-save"/></svg></button>
+    <button class="vb fav" id="vfav" aria-label="Favori"><svg class="i"><use href="#i-star"/></svg></button>
+    <button class="vb" id="vinfoBtn" aria-label="Bilgi" aria-pressed="true"><svg class="i"><use href="#i-info"/></svg></button>
   </div>
-  <button class="vnav p" id="vprev" aria-label="Önceki">‹</button>
-  <button class="vnav n" id="vnext" aria-label="Sonraki">›</button>
+  <button class="vnav p" id="vprev" aria-label="Önceki"><svg class="i"><use href="#i-back"/></svg></button>
+  <button class="vnav n" id="vnext" aria-label="Sonraki"><svg class="i"><use href="#i-back"/></svg></button>
   <aside class="vinfo" id="vinfo"></aside>
 </div>
 
 <style>
-#cmp .cstage{position:absolute;left:0;right:0;top:calc(var(--st) + 64px);bottom:calc(var(--sb) + 150px);touch-action:none}
-#cmp .cstage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;pointer-events:none}
-#cB{clip-path:inset(0 0 0 var(--x,50%))}
-.cline{position:absolute;top:0;bottom:0;left:var(--x,50%);width:2px;margin-left:-1px;background:#fff;box-shadow:0 0 8px rgba(0,0,0,.6);pointer-events:none}
-.cline b{position:absolute;top:50%;left:50%;translate:-50% -50%;width:40px;height:40px;border-radius:50%;background:#fff;color:#111;display:grid;place-items:center;font-size:16px;box-shadow:0 2px 10px rgba(0,0,0,.5)}
-.clab{position:absolute;top:10px;padding:3px 9px;border-radius:6px;background:rgba(0,0,0,.6);font-size:12.5px;pointer-events:none;white-space:nowrap}
-.clab.a{left:10px}.clab.b{right:10px}
-.cbot{position:absolute;left:0;right:0;bottom:0;padding:10px 12px calc(var(--sb) + 10px);background:#0d0d0c}
-.cbot .seg{border-color:#3a3834;margin-bottom:8px}.cbot .seg button{color:#ddd}.cbot .seg button[aria-pressed=true]{background:#eee;color:#111}
-.cstrip{display:flex;gap:6px;overflow-x:auto}
-.cstrip button{flex:0 0 112px;aspect-ratio:16/9;padding:0;border:2px solid transparent;border-radius:6px;overflow:hidden;background:#222;position:relative}
+#cmp .cstage{position:absolute;left:0;right:0;top:calc(var(--st) + 64px);bottom:calc(var(--sb) + 156px);display:grid;place-items:center;touch-action:none}
+#cmp .cbox{position:relative;width:100%;height:100%;max-width:100%;max-height:100%;touch-action:none}
+#cmp .side{position:absolute;inset:0;background:#000;overflow:hidden}
+#cmp .side img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;pointer-events:none}
+#cmp .side.b{clip-path:inset(0 0 0 var(--x,50%))}
+.cline{position:absolute;top:0;bottom:0;left:var(--x,50%);width:2px;margin-left:-1px;background:#fff;pointer-events:none}
+.cline b{position:absolute;top:50%;left:50%;translate:-50% -50%;width:14px;height:44px;border-radius:4px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.5)}
+.clab{position:absolute;top:8px;padding:3px 8px;border-radius:6px;background:rgba(0,0,0,.65);font-size:12.5px;pointer-events:none;white-space:nowrap}
+.clab.a{left:8px}.clab.b{right:8px}
+.cbot{position:absolute;left:0;right:0;bottom:0;padding:10px 0 calc(var(--sb) + 10px);background:#0c0c0b}
+.cbot .seg{margin:0 12px 10px;background:#1b1a18}
+.cstrip{display:flex;gap:6px;overflow-x:auto;padding:0 12px}
+.cstrip button{flex:0 0 104px;aspect-ratio:16/9;padding:0;border:2px solid transparent;border-radius:6px;overflow:hidden;background:#222;position:relative}
 .cstrip button img{width:100%;height:100%;object-fit:cover;display:block}
-.cstrip button[data-s=a]{border-color:#7fb6ff}.cstrip button[data-s=b]{border-color:var(--acc)}
-.cstrip button i{position:absolute;top:2px;left:4px;font-style:normal;font-weight:800;font-size:12px;text-shadow:0 1px 2px #000}
+.cstrip button[data-s=a]{border-color:#eee}.cstrip button[data-s=b]{border-color:var(--acc)}
+.cstrip button i{position:absolute;top:3px;left:4px;font-style:normal;font-weight:800;font-size:11px;padding:0 4px;border-radius:3px;background:rgba(0,0,0,.6)}
 </style>
 <div id="cmp" class="ov" hidden role="dialog" aria-label="Karşılaştır">
-  <div class="vtop"><button class="vb" id="cclose" aria-label="Kapat">✕</button><div class="t" id="ctitle"></div><button class="vb" id="cswap" aria-label="Yer değiştir">⇄</button></div>
-  <div class="cstage" id="cstage"><img id="cA" alt=""><img id="cB" alt=""><div class="cline"><b>⇆</b></div><span class="clab a" id="clA"></span><span class="clab b" id="clB"></span></div>
+  <div class="vtop"><button class="vb" id="cclose" aria-label="Kapat"><svg class="i"><use href="#i-x"/></svg></button><div class="t1" id="ctitle"></div><button class="vb" id="cswap" aria-label="Yer değiştir"><svg class="i"><use href="#i-swap"/></svg></button></div>
+  <div class="cstage" id="cstage"><div class="cbox" id="cbox"><div class="side a"><img id="cA" alt=""></div><div class="side b"><img id="cB" alt=""></div><div class="cline"><b></b></div><span class="clab a" id="clA"></span><span class="clab b" id="clB"></span></div></div>
   <div class="cbot"><div class="seg" role="group" aria-label="Hangi taraf"><button data-side="a" aria-pressed="true">Sol: önce</button><button data-side="b">Sağ: sonra</button></div><div class="cstrip" id="cstrip"></div></div>
 </div>
 
 <style>
-.modal{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px}
-.mbox{background:var(--card);border-radius:16px;padding:22px;width:min(440px,100%);border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.35)}
-.mbox h3{margin:0 0 6px;font-size:20px}.mbox p{margin:0 0 12px;color:var(--mute);font-size:15px}
-.mbox label{display:block;font-size:13px;color:var(--mute);margin:12px 0 4px}
-.mbox input{width:100%;min-height:46px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 12px;font-size:16px}
-.mbox .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
-.mbox .err{color:#d33;font-size:14px;margin-top:10px}
-.mbox .danger{all:unset;cursor:pointer;margin-top:16px;display:inline-block;font-size:13px;color:#c33;text-decoration:underline;text-underline-offset:3px}
+.sheetw{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center;animation:fd .15s}
+@keyframes fd{from{opacity:0}}
+.sheet{width:min(520px,100%);max-height:88dvh;overflow:auto;background:var(--s1);border-radius:16px 16px 0 0;padding:8px 18px calc(var(--sb) + 18px);animation:up .2s ease-out}
+@keyframes up{from{translate:0 40px}}
+@media (min-width:700px){.sheetw{align-items:center}.sheet{border-radius:16px;padding-bottom:18px}}
+.sheet .grab{width:36px;height:4px;border-radius:2px;background:var(--s3);margin:2px auto 12px}
+.sheet h3{margin:0 0 4px;font-size:20px;font-weight:800}
+.sheet p{margin:0 0 6px;color:var(--mute);font-size:14.5px}
+.opt{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:0 4px;border:0;border-bottom:1px solid var(--line);background:transparent;font-size:16px;text-align:left}
+.opt:last-child{border-bottom:0}
+.opt span{flex:1}.opt small{color:var(--mute)}
+.opt.danger{color:#ff6b5e}
+.lab{font-size:12.5px;color:var(--mute);margin:16px 0 6px;font-weight:600}
+.sheet .seg{display:flex;width:100%}.sheet .seg button{flex:1}
+.sheet .acts{display:flex;gap:8px;margin-top:18px}.sheet .acts .btn{flex:1}
 </style>
-<div class="modal" id="modal" hidden><div class="mbox" id="mbox"></div></div>
+<div class="sheetw" id="sheetw" hidden><div class="sheet" id="sheet" role="dialog"></div></div>
 
 <script>
 {
-const $ = s => document.querySelector(s);
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const MON = new Intl.DateTimeFormat('tr-TR',{day:'numeric',month:'short',year:'numeric'});
-const DT = new Intl.DateTimeFormat('tr-TR',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
-const ls = { get(k,d){ try { const v=localStorage.getItem(k); return v==null?d:JSON.parse(v); } catch(e){ return d; } }, set(k,v){ try { localStorage.setItem(k,JSON.stringify(v)); } catch(e){} } };
-const S = { projects:new Map(), groups:new Map(), renders:new Map(), urls:new Map(), cur:null, view:'all', asc:true, dens:'m', favOnly:false, loadedAt:0 };
-Object.assign(S, ls.get('ra-ui', {}));
-const saveUi = () => ls.set('ra-ui', {cur:S.cur, view:S.view, asc:S.asc, dens:S.dens});
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ic=n=>`<svg class="i"><use href="#i-${n}"/></svg>`;
+const MON=new Intl.DateTimeFormat('tr-TR',{day:'numeric',month:'short',year:'numeric'});
+const DT=new Intl.DateTimeFormat('tr-TR',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+const ls={get(k,d){ try { const v=localStorage.getItem(k); return v==null?d:JSON.parse(v); } catch(e){ return d; } }, set(k,v){ try { localStorage.setItem(k,JSON.stringify(v)); } catch(e){} }};
+const S={projects:new Map(),groups:new Map(),renders:new Map(),urls:new Map(),screen:'home',cur:null,view:'all',asc:true,layout:'sq',size:'m',favOnly:false,q:'',loadedAt:0};
+Object.assign(S, ls.get('ra-ui2',{}));
+const saveUi=()=>ls.set('ra-ui2',{screen:S.screen,cur:S.cur,view:S.view,asc:S.asc,layout:S.layout,size:S.size});
+const scroller=$('#scroller');
 function banner(t){ $('#banner').hidden=!t; $('#bannerText').textContent=t||''; }
 $('#bannerX').onclick=()=>banner('');
 
 /* ---------- Supabase over plain fetch ---------- */
-const CFG = (()=>{ const c={url:(window.RA&&RA.url)||'', key:(window.RA&&RA.key)||''}; if (c.url&&c.key) return c; return ls.get('ra-cfg', c); })();
-let sess = ls.get('ra-sess', null), refreshing = null;
-async function authCall(grant, body){
+const CFG=(()=>{ const c={url:(window.RA&&RA.url)||'',key:(window.RA&&RA.key)||''}; if(c.url&&c.key) return c; return ls.get('ra-cfg',c); })();
+let sess=ls.get('ra-sess',null), refreshing=null;
+async function authCall(grant,body){
   const r=await fetch(`${CFG.url}/auth/v1/token?grant_type=${grant}`,{method:'POST',headers:{apikey:CFG.key,'Content-Type':'application/json'},body:JSON.stringify(body)});
   const j=await r.json().catch(()=>({}));
-  if (!r.ok) throw new Error(j.error_description||j.msg||j.message||('Giriş başarısız ('+r.status+')'));
-  sess={access:j.access_token, refresh:j.refresh_token, exp:Date.now()+((j.expires_in||3600)-120)*1000, uid:j.user?.id, email:j.user?.email};
-  ls.set('ra-sess', sess); return sess;
-}
+  if(!r.ok) throw new Error(j.error_description||j.msg||j.message||('Giriş başarısız ('+r.status+')'));
+  sess={access:j.access_token,refresh:j.refresh_token,exp:Date.now()+((j.expires_in||3600)-120)*1000,uid:j.user?.id,email:j.user?.email}; ls.set('ra-sess',sess); return sess; }
 async function token(){
-  if (!sess) throw Object.assign(new Error('Giriş gerekli'),{login:true});
-  if (Date.now()<sess.exp) return sess.access;
+  if(!sess) throw Object.assign(new Error('Giriş gerekli'),{login:true});
+  if(Date.now()<sess.exp) return sess.access;
   refreshing ||= authCall('refresh_token',{refresh_token:sess.refresh}).finally(()=>{ refreshing=null; });
-  try { await refreshing; } catch(e){ if (!navigator.onLine) throw e; sess=null; ls.set('ra-sess',null); showLogin(); throw Object.assign(new Error('Oturum süresi doldu, tekrar giriş yap.'),{login:true}); }
-  return sess.access;
-}
-async function req(method, path, body, headers={}){
+  try { await refreshing; } catch(e){ if(!navigator.onLine) throw e; sess=null; ls.set('ra-sess',null); showLogin(); throw Object.assign(new Error('Oturum süresi doldu.'),{login:true}); }
+  return sess.access; }
+async function req(method,path,body,headers={}){
   const t=await token();
   const r=await fetch(CFG.url+path,{method,headers:{apikey:CFG.key,Authorization:'Bearer '+t,...(body!==undefined?{'Content-Type':'application/json'}:{}),...headers},body:body===undefined?undefined:JSON.stringify(body)});
   const txt=await r.text(); let j=null; try { j=txt?JSON.parse(txt):null; } catch(e){}
-  if (!r.ok) throw new Error(j?.message||j?.error||txt||('HTTP '+r.status));
-  return j;
-}
-const api = {
-  all: async (table, cols='*') => { const out=[]; for (let off=0;;off+=1000){ const rows=await req('GET',`/rest/v1/${table}?select=${cols}&order=id&limit=1000&offset=${off}`); out.push(...rows); if (rows.length<1000) break; } return out; },
-  patch: (table, filter, v) => req('PATCH',`/rest/v1/${table}?${filter}`,v,{Prefer:'return=minimal'}),
-  insert: (table, v) => req('POST',`/rest/v1/${table}`,v,{Prefer:'resolution=merge-duplicates,return=minimal'}),
-  del: (table, filter) => req('DELETE',`/rest/v1/${table}?${filter}`,undefined,{Prefer:'return=minimal'}),
-  sign: paths => req('POST','/storage/v1/object/sign/renders',{expiresIn:604800, paths}),
-  rmFiles: paths => req('DELETE','/storage/v1/object/renders',{prefixes:paths}),
+  if(!r.ok) throw new Error(j?.message||j?.error||txt||('HTTP '+r.status)); return j; }
+const api={
+  all:async(t,cols='*')=>{ const out=[]; for(let off=0;;off+=1000){ const rows=await req('GET',`/rest/v1/${t}?select=${cols}&order=id&limit=1000&offset=${off}`); out.push(...rows); if(rows.length<1000) break; } return out; },
+  patch:(t,f,v)=>req('PATCH',`/rest/v1/${t}?${f}`,v,{Prefer:'return=minimal'}),
+  insert:(t,v)=>req('POST',`/rest/v1/${t}`,v,{Prefer:'resolution=merge-duplicates,return=minimal'}),
+  del:(t,f)=>req('DELETE',`/rest/v1/${t}?${f}`,undefined,{Prefer:'return=minimal'}),
+  sign:paths=>req('POST','/storage/v1/object/sign/renders',{expiresIn:604800,paths}),
+  rmFiles:paths=>req('DELETE','/storage/v1/object/renders',{prefixes:paths}),
 };
-const eq = id => 'id=eq.'+encodeURIComponent(id);
+const eq=id=>'id=eq.'+encodeURIComponent(id);
 
 /* ---------- login ---------- */
-function showLogin(){ $('#login').hidden=false; ['#top','#head','#main'].forEach(s=>$(s).hidden=true); $('#srvFields').hidden=!!(CFG.url&&CFG.key&&window.RA&&RA.url); $('#lUrl').value=CFG.url; $('#lKey').value=CFG.key; }
-$('#loginForm').addEventListener('submit', async e=>{ e.preventDefault(); const b=$('#lBtn'), er=$('#lErr'); er.hidden=true; b.disabled=true; b.textContent='…';
-  try { if (!$('#srvFields').hidden){ CFG.url=$('#lUrl').value.trim().replace(/\/+$/,''); CFG.key=$('#lKey').value.trim(); ls.set('ra-cfg',CFG); }
-    if (!/^https?:\/\//.test(CFG.url)||!CFG.key) throw new Error('Supabase URL’si ve anahtarı gerekli.');
-    await authCall('password',{email:$('#lMail').value.trim(), password:$('#lPass').value}); $('#lPass').value=''; startApp(); }
+function showLogin(){ $('#login').hidden=false; ['#top','#home','#proj'].forEach(s=>$(s).hidden=true); $('#srvFields').hidden=!!(window.RA&&RA.url&&RA.key); $('#lUrl').value=CFG.url; $('#lKey').value=CFG.key; }
+$('#loginForm').addEventListener('submit',async e=>{ e.preventDefault(); const b=$('#lBtn'), er=$('#lErr'); er.hidden=true; b.disabled=true; b.textContent='…';
+  try { if(!$('#srvFields').hidden){ CFG.url=$('#lUrl').value.trim().replace(/\/+$/,''); CFG.key=$('#lKey').value.trim(); ls.set('ra-cfg',CFG); }
+    if(!/^https?:\/\//.test(CFG.url)||!CFG.key) throw new Error('Supabase URL’si ve anahtarı gerekli.');
+    await authCall('password',{email:$('#lMail').value.trim(),password:$('#lPass').value}); $('#lPass').value=''; startApp(); }
   catch(err){ er.hidden=false; er.textContent=err.message; } finally { b.disabled=false; b.textContent='Giriş yap'; } });
 
 /* ---------- data ---------- */
-const flat = row => ({...(row.meta||{}), ...row});
+const flat=row=>({...(row.meta||{}),...row});
 async function load(quiet){
-  const rb=$('#refBtn'); rb.classList.add('spin');
-  try {
-    const [ps, gs, rs] = await Promise.all([api.all('projects'), api.all('groups'), api.all('renders','id,project,grp,fav,date,path,name,full_path,thumb_path,meta')]);
+  const rb=$('#refBtn'); rb.style.opacity=.4;
+  try { const [ps,gs,rs]=await Promise.all([api.all('projects'),api.all('groups'),api.all('renders','id,project,grp,fav,date,path,name,full_path,thumb_path,meta')]);
     S.projects=new Map(ps.map(p=>[p.id,p])); S.groups=new Map(gs.map(g=>[g.id,g])); S.renders=new Map(rs.map(r=>[r.id,flat(r)]));
-    S.loadedAt=Date.now(); ls.set('ra-cache',{ps,gs,rs}); draw();
-    await signThumbs(); draw();
-  } catch(e){ if(!e.login && !quiet) banner('Yüklenemedi: '+e.message); }
-  finally { rb.classList.remove('spin'); }
-}
+    S.loadedAt=Date.now(); ls.set('ra-cache',{ps,gs,rs}); draw(); await signPaths([...S.renders.values()].map(r=>r.thumb_path)); draw(); }
+  catch(e){ if(!e.login&&!quiet) banner('Yüklenemedi: '+e.message); }
+  finally { rb.style.opacity=''; } }
 async function signPaths(paths){
-  const need=[...new Set(paths.filter(p=>p && !(S.urls.get(p)?.exp>Date.now())))];
-  for (let i=0;i<need.length;i+=200){
-    const res=await api.sign(need.slice(i,i+200));
-    for (const x of res||[]) if (x.signedURL) S.urls.set(x.path,{url:CFG.url+'/storage/v1'+x.signedURL, exp:Date.now()+6*864e5});
-  }
-  ls.set('ra-urls', [...S.urls]);
-}
-const signThumbs = () => signPaths([...S.renders.values()].map(r=>r.thumb_path));
-const url = p => S.urls.get(p)?.url || '';
-try { for (const [k,v] of ls.get('ra-urls',[])) if (v.exp>Date.now()) S.urls.set(k,v); } catch(e){}
+  const need=[...new Set(paths.filter(p=>p&&!(S.urls.get(p)?.exp>Date.now())))];
+  for(let i=0;i<need.length;i+=200){ const res=await api.sign(need.slice(i,i+200)); for(const x of res||[]) if(x.signedURL) S.urls.set(x.path,{url:CFG.url+'/storage/v1'+x.signedURL,exp:Date.now()+6*864e5}); }
+  ls.set('ra-urls',[...S.urls]); }
+const url=p=>S.urls.get(p)?.url||'';
+try { for(const [k,v] of ls.get('ra-urls',[])) if(v.exp>Date.now()) S.urls.set(k,v); } catch(e){}
+
+/* ---------- helpers ---------- */
+const toDate=r=>new Date(r.date);
+const dayKey=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+function secs(t){ if(!t) return 0; let s=0; for(const v of String(t).split(':').map(Number)) s=s*60+(v||0); return s; }
+function dur(s){ s=Math.round(s); const h=Math.floor(s/3600), m=Math.floor(s%3600/60), x=s%60; return h?`${h} sa ${m} dk`:m?`${m} dk ${x} sn`:`${x} sn`; }
+const resLabel=r=>!r.h?'':r.h>=2160?'4K':r.h>=1440?'1440p':r.h+'p';
+const projRenders=pid=>[...S.renders.values()].filter(r=>r.project===pid);
+const projGroups=pid=>[...S.groups.values()].filter(g=>g.project===pid).sort((a,b)=>a.n-b.n);
+const byDate=dir=>(a,b)=>(toDate(a)-toDate(b))*dir;
+const range=ds=>ds.length?MON.format(ds[0])+(ds.length>1&&dayKey(ds[0])!==dayKey(ds[ds.length-1])?' – '+MON.format(ds[ds.length-1]):''):'';
+function cols(){ const w=scroller.clientWidth||innerWidth; const base={s:5,m:3,l:2}[S.size]||3; return w<600?base:Math.max(base,Math.round(w/({s:120,m:200,l:320}[S.size]))); }
+function applySizing(){ const r=document.documentElement.style;
+  r.setProperty('--cols',cols()); r.setProperty('--ww',{s:'min(170px,44vw)',m:'min(280px,100%)',l:'min(460px,100%)'}[S.size]);
+  r.setProperty('--sw',{s:'min(110px,28vw)',m:'min(220px,58vw)',l:'min(340px,84vw)'}[S.size]); r.setProperty('--sgap',S.size==='s'?'4px':'8px'); }
+addEventListener('resize',()=>{ applySizing(); });
 
 /* ---------- drawing ---------- */
-const toDate = r => new Date(r.date);
-const dayKey = d => d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
-function secs(t){ if(!t) return 0; let s=0; for (const v of String(t).split(':').map(Number)) s=s*60+(v||0); return s; }
-function dur(s){ s=Math.round(s); const h=Math.floor(s/3600), m=Math.floor(s%3600/60), x=s%60; return h?`${h} sa ${m} dk`:m?`${m} dk ${x} sn`:`${x} sn`; }
-const resLabel = r => !r.h?'':r.h>=2160?'4K':r.h>=1440?'1440p':r.h+'p';
-const projRenders = pid => [...S.renders.values()].filter(r=>r.project===pid);
-const projGroups = pid => [...S.groups.values()].filter(g=>g.project===pid).sort((a,b)=>a.n-b.n);
-const byDate = dir => (a,b)=>(toDate(a)-toDate(b))*dir;
-const DENS = {l:'▭ Büyük', m:'▦ Orta', s:'▩ Küçük'};
 let listIds=[], rq=0; const render=()=>{ cancelAnimationFrame(rq); rq=requestAnimationFrame(draw); };
-function cardHtml(r){ return `<button class="card" data-id="${esc(r.id)}" aria-label="${esc(r.name)}"><img loading="lazy" decoding="async" src="${esc(url(r.thumb_path))}" alt="">${r.fav?'<span class="star">★</span>':''}<span class="cap"><span>${esc(r.camera||r.name)}</span><span>${esc(resLabel(r))}</span></span></button>`; }
+function tile(r){ const sq=S.layout==='sq';
+  return `<button class="t" data-id="${esc(r.id)}" aria-label="${esc(r.name)}"><img loading="lazy" decoding="async" src="${esc(url(r.thumb_path))}" alt="">${r.fav?'<svg class="i st"><use href="#i-star"/></svg>':''}${sq||S.size==='s'?'':`<span class="cap"><span>${esc(r.camera||r.name)}</span><span>${esc(resLabel(r))}</span></span>`}</button>`; }
 function draw(){
-  document.body.className='d-'+S.dens;
-  const ps=[...S.projects.values()].sort((a,b)=>(a.created||0)-(b.created||0));
-  if (!S.projects.has(S.cur)) S.cur=ps[0]?.id||null;
-  $('#chips').innerHTML=ps.map(p=>`<button class="chip" data-p="${esc(p.id)}" aria-pressed="${p.id===S.cur}">${esc(p.name)}</button>`).join('');
-  const p=S.projects.get(S.cur), main=$('#main');
-  $('#head').hidden=!p;
-  if (!p){ main.innerHTML=`<div class="empty"><h2>${S.loadedAt?'Arşiv boş':'Yükleniyor…'}</h2><p>${S.loadedAt?'Mac uygulamasından bir render klasörü ekle; renderlar buraya gelir.':''}</p></div>`; return; }
-  $('#pname').textContent=p.name;
-  document.querySelectorAll('.seg button[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===S.view));
-  $('#favBtn').setAttribute('aria-pressed',S.favOnly); $('#favBtn').textContent=S.favOnly?'★ Favoriler':'★';
-  $('#sortBtn').textContent=S.asc?'↓ Eskiden yeniye':'↑ Yeniden eskiye';
-  $('#densBtn').textContent=DENS[S.dens];
-  const all=projRenders(p.id); let rs=S.favOnly?all.filter(r=>r.fav):all;
+  applySizing();
+  if (S.screen==='proj' && !S.projects.has(S.cur)) S.screen='home';
+  const home=S.screen==='home';
+  $('#home').hidden=!home; $('#proj').hidden=home; $('#backBtn').hidden=home; $('#topSpacer').hidden=!home;
+  if (home) drawHome(); else drawProj();
+}
+function drawHome(){
+  $('#topTitle').textContent='Renderlar';
+  const all=[...S.projects.values()], q=S.q.trim().toLocaleLowerCase('tr');
+  const info=all.map(p=>{ const rs=projRenders(p.id); const ds=rs.map(toDate).sort((a,b)=>a-b); const cover=rs.filter(r=>r.fav).sort(byDate(-1))[0]||rs.sort(byDate(-1))[0];
+    return {p,rs,ds,cover,last:ds[ds.length-1]||new Date(p.created||0)}; }).sort((a,b)=>b.last-a.last);
+  const total=info.reduce((s,x)=>s+x.rs.length,0);
+  $('#homeSub').innerHTML=S.loadedAt?`<span><b>${all.length}</b> proje</span><span><b>${total}</b> render</span>`:'';
+  $('#searchBox').hidden=all.length<5;
+  const shown=q?info.filter(x=>x.p.name.toLocaleLowerCase('tr').includes(q)):info;
+  $('#plist').innerHTML=!all.length?`<div class="empty"><h2>${S.loadedAt?'Arşiv boş':'Yükleniyor…'}</h2><p>${S.loadedAt?'Mac uygulamasından bir render klasörü ekle; renderlar buraya gelir.':''}</p></div>`
+    : shown.map(({p,rs,ds,cover})=>{ const sw=(cover?.software||p.software||''); return `<button class="pcard" data-p="${esc(p.id)}"><div class="cov" style="background-image:url('${esc(cover?url(cover.thumb_path):'')}')">${sw?`<span class="${sw==='Unreal'?'ue':''}">${esc(sw)}</span>`:''}</div>
+      <div class="pm"><h3>${esc(p.name)}</h3><div>${rs.length} render · ${new Set(rs.map(r=>r.grp).filter(Boolean)).size} açı${ds.length?' · '+esc(range(ds)):''}</div></div></button>`; }).join('') || `<div class="empty"><p>“${esc(S.q)}” ile eşleşen proje yok.</p></div>`;
+}
+function drawProj(){
+  const p=S.projects.get(S.cur);
+  $('#pname').textContent=p.name; $('#topTitle').textContent=p.name;
+  document.querySelectorAll('#proj .seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===S.view));
+  $('#favBtn').classList.toggle('on',S.favOnly);
+  const all=projRenders(p.id), rs=S.favOnly?all.filter(r=>r.fav):all.slice();
   const groups=projGroups(p.id).filter(g=>all.some(r=>r.grp===g.id));
-  const dates=all.map(toDate).sort((a,b)=>a-b), total=all.reduce((s,r)=>s+secs(r.renderTime),0);
-  const sw=[...new Set(all.map(r=>(r.software||'')+(r.version?' '+r.version:'')))].filter(Boolean).join(', ')||p.software||'';
-  $('#stats').innerHTML=[`<span><strong>${all.length}</strong>render</span>`,`<span><strong>${groups.length}</strong>kamera açısı</span>`,
-    dates.length?`<span>${esc(MON.format(dates[0]))} – ${esc(MON.format(dates[dates.length-1]))}</span>`:'',
-    total?`<span>Toplam render süresi <strong style="font-size:15px">${esc(dur(total))}</strong></span>`:'', sw?`<span>${esc(sw)}</span>`:''].join('');
-  if (!rs.length){ main.innerHTML=`<div class="empty"><h2>${S.favOnly?'Favori yok':'Henüz render yok'}</h2><p>${S.favOnly?'Bir render’ı açıp ★ ile işaretle.':'Mac uygulaması klasördeki renderları ekledikçe burada görünecek.'}</p></div>`; listIds=[]; return; }
-  const dir=S.asc?1:-1;
+  const ds=all.map(toDate).sort((a,b)=>a-b), total=all.reduce((s,r)=>s+secs(r.renderTime),0);
+  const sw=[...new Set(all.map(r=>(r.software||'')+(r.version?' '+r.version:'')))].filter(Boolean).join(', ');
+  $('#psub').innerHTML=[`<span><b>${all.length}</b> render</span>`,`<span><b>${groups.length}</b> açı</span>`,ds.length?`<span>${esc(range(ds))}</span>`:'',total?`<span>${esc(dur(total))} render</span>`:'',sw?`<span>${esc(sw)}</span>`:''].join('');
+  const body=$('#pbody'), dir=S.asc?1:-1;
+  if(!rs.length){ body.innerHTML=`<div class="empty"><h2>${S.favOnly?'Favori yok':'Henüz render yok'}</h2><p>${S.favOnly?'Bir render’ı açıp yıldızla.':'Mac uygulaması klasördeki renderları ekledikçe burada görünür.'}</p></div>`; listIds=[]; return; }
   if (S.view==='cams'){
-    const out=[]; listIds=[]; const known=new Set(groups.map(g=>g.id));
-    const sets=groups.map(g=>({g,items:rs.filter(r=>r.grp===g.id)})); const loose=rs.filter(r=>!known.has(r.grp));
-    if (loose.length) sets.push({g:{id:'',name:'Gruplanmamış'},items:loose});
-    for (const {g,items} of sets){ if(!items.length) continue; items.sort(byDate(dir)); listIds.push(...items.map(r=>r.id));
-      const ds=items.map(toDate).sort((a,b)=>a-b), others=groups.filter(o=>o.id!==g.id);
-      const tools=g.id?`<div class="camtools">${items.length>1?`<button class="btn" data-act="cmp" data-g="${esc(g.id)}">Karşılaştır</button>`:''}${others.length?`<select data-act="merge" data-g="${esc(g.id)}" aria-label="Başka açıyla birleştir"><option value="">Birleştir…</option>${others.map(o=>`<option value="${esc(o.id)}">→ ${esc(o.name)}</option>`).join('')}</select>`:''}</div>`:'';
-      out.push(`<section class="cam"><h2>${g.id?`<button class="gn" data-act="rename" data-g="${esc(g.id)}">${esc(g.name)}</button>`:esc(g.name)}<span>${items.length} render · ${esc(MON.format(ds[0]))}${items.length>1?' – '+esc(MON.format(ds[ds.length-1])):''}</span>${tools}</h2><div class="strip">${items.map(r=>`<div>${cardHtml(r)}<div class="when">${esc(DT.format(toDate(r)))}</div></div>`).join('')}</div></section>`); }
-    main.innerHTML=out.join('');
+    listIds=[]; const known=new Set(groups.map(g=>g.id)), out=[];
+    const sets=groups.map(g=>({g,items:rs.filter(r=>r.grp===g.id)})); const loose=rs.filter(r=>!known.has(r.grp)); if(loose.length) sets.push({g:{id:'',name:'Gruplanmamış'},items:loose});
+    for (const {g,items} of sets){ if(!items.length) continue; items.sort(byDate(dir)); listIds.push(...items.map(r=>r.id)); const d=items.map(toDate).sort((a,b)=>a-b);
+      out.push(`<section class="ang"><div class="ah"><div><b>${esc(g.name)}</b><small>${items.length} render · ${esc(range(d))}</small></div>${items.length>1?`<button class="btn" data-act="cmp" data-g="${esc(g.id)}">Karşılaştır</button>`:''}${g.id?`<button class="ib" data-act="gmenu" data-g="${esc(g.id)}" aria-label="Açı seçenekleri">${ic('more')}</button>`:''}</div>
+        <div class="strip ${S.layout==='sq'?'sqs':'ws'}">${items.map(tile).join('')}</div></section>`); }
+    body.innerHTML=out.join('');
   } else {
     rs.sort(byDate(dir)); listIds=rs.map(r=>r.id);
-    const days=[]; let k=null; for (const r of rs){ const d=toDate(r), key=dayKey(d); if(key!==k){ days.push({d,items:[]}); k=key; } days[days.length-1].items.push(r); }
-    main.innerHTML=days.map(x=>`<section class="day"><h2>${esc(MON.format(x.d))}<span>${x.items.length}</span></h2><div class="grid">${x.items.map(cardHtml).join('')}</div></section>`).join('');
+    if (S.layout==='sq') body.innerHTML=`<div class="sq">${rs.map(tile).join('')}</div>`;
+    else { const days=[]; let k=null; for(const r of rs){ const d=toDate(r), key=dayKey(d); if(key!==k){ days.push({d,items:[]}); k=key; } days[days.length-1].items.push(r); }
+      body.innerHTML=days.map(x=>`<section class="sec"><h2>${esc(MON.format(x.d))}<span>${x.items.length}</span></h2><div class="wide">${x.items.map(tile).join('')}</div></section>`).join(''); }
   }
   if (V.open){ const i=listIds.indexOf(V.cid); if(i>=0) V.i=i; drawInfo(); }
 }
 
-/* ---------- edits ---------- */
-async function edit(fn, undo){ try { await fn(); } catch(e){ if(undo) undo(); render(); banner('Kaydedilemedi: '+e.message); } }
-async function newGroup(pid){ const n=1+Math.max(0,...projGroups(pid).map(g=>g.n||0)); const g={id:'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,7), project:pid, n, name:'Camera '+n, created:Date.now()};
-  await api.insert('groups',g); S.groups.set(g.id,g); return g.id; }
-function ask({title,text,fields=[],ok,run,extra}){
-  const box=$('#mbox');
-  box.innerHTML=`<h3>${esc(title)}</h3>${text?`<p>${esc(text)}</p>`:''}${fields.map(f=>`<label for="f_${f.id}">${esc(f.label)}</label><input id="f_${f.id}" value="${esc(f.value||'')}">`).join('')}<div class="err" id="merr" hidden></div><div class="acts"><button class="btn" id="mno">Vazgeç</button><button class="btn pri" id="mok">${esc(ok)}</button></div>`;
-  $('#modal').hidden=false; const close=()=>{ $('#modal').hidden=true; box.innerHTML=''; };
-  $('#mno').onclick=close; if (extra) extra(box, close);
-  $('#mok').onclick=async ()=>{ const v={}; for (const f of fields) v[f.id]=box.querySelector('#f_'+f.id).value; const b=$('#mok'); b.disabled=true; b.textContent='…';
-    try { await run(v); close(); render(); } catch(err){ const m=$('#merr'); m.hidden=false; m.textContent=err.message; b.disabled=false; b.textContent=ok; } };
+/* ---------- navigation ---------- */
+function openProject(id){ S.cur=id; S.screen='proj'; S.favOnly=false; saveUi(); history.pushState({p:1},''); draw(); scroller.scrollTop=0; }
+function goHome(fromPop){ S.screen='home'; saveUi(); draw(); scroller.scrollTop=0; if(!fromPop&&history.state?.p) popBack(); }
+$('#plist').addEventListener('click',e=>{ const b=e.target.closest('[data-p]'); if(b) openProject(b.dataset.p); });
+$('#backBtn').onclick=()=>goHome();
+$('#searchIn').addEventListener('input',e=>{ S.q=e.target.value; drawHome(); });
+scroller.addEventListener('scroll',()=>{ $('#top').classList.toggle('lined',scroller.scrollTop>40); },{passive:true});
+let skipPop=0; function popBack(){ skipPop++; history.back(); }
+addEventListener('popstate',()=>{ if(skipPop>0){ skipPop--; return; } if(!$('#sheetw').hidden){ closeSheet(true); return; } if(!$('#cmp').hidden){ closeCompare(true); return; } if(V.open){ closeViewer(true); return; } if(S.screen==='proj') goHome(true); });
+
+/* ---------- sheets ---------- */
+function openSheet(html,bind){ const w=$('#sheetw'), s=$('#sheet'); s.innerHTML='<div class="grab"></div>'+html; w.hidden=false; history.pushState({s:1},''); if(bind) bind(s); }
+function closeSheet(fromPop){ if($('#sheetw').hidden) return; $('#sheetw').hidden=true; $('#sheet').innerHTML=''; if(!fromPop&&history.state?.s) popBack(); }
+$('#sheetw').addEventListener('click',e=>{ if(e.target.id==='sheetw') closeSheet(); });
+function formSheet({title,text,fields=[],ok,run}){
+  openSheet(`<h3>${esc(title)}</h3>${text?`<p>${esc(text)}</p>`:''}${fields.map(f=>`<label class="fld" for="f_${f.id}">${esc(f.label)}</label><input class="inp" id="f_${f.id}" value="${esc(f.value||'')}">`).join('')}<div class="err" id="ferr" hidden></div><div class="acts"><button class="btn" id="fno">Vazgeç</button><button class="btn pri" id="fok">${esc(ok)}</button></div>`, s=>{
+    s.querySelector('#fno').onclick=()=>closeSheet();
+    const go=async()=>{ const v={}; for(const f of fields) v[f.id]=s.querySelector('#f_'+f.id).value; const b=s.querySelector('#fok'); b.disabled=true; b.textContent='…';
+      try { await run(v,s); closeSheet(); render(); } catch(err){ const m=s.querySelector('#ferr'); m.hidden=false; m.textContent=err.message; b.disabled=false; b.textContent=ok; } };
+    s.querySelector('#fok').onclick=go; s.querySelectorAll('.inp').forEach(i=>i.addEventListener('keydown',e=>{ if(e.key==='Enter') go(); })); });
 }
-$('#modal').addEventListener('keydown',e=>{ if(e.key==='Escape') $('#mno')?.click(); if(e.key==='Enter'&&e.target.tagName==='INPUT') $('#mok')?.click(); });
-$('#chips').addEventListener('click',e=>{ const b=e.target.closest('[data-p]'); if(!b) return; S.cur=b.dataset.p; saveUi(); render(); });
-document.querySelectorAll('.seg button[data-view]').forEach(b=>b.addEventListener('click',()=>{ S.view=b.dataset.view; saveUi(); render(); }));
+const later=fn=>{ closeSheet(); setTimeout(fn,60); };
+$('#viewBtn').onclick=()=>{
+  const seg=(k,opts)=>`<div class="seg" data-k="${k}">${opts.map(([v,l])=>`<button data-v="${v}" aria-pressed="${String(S[k])===String(v)}">${l}</button>`).join('')}</div>`;
+  openSheet(`<h3>Görünüm</h3><div class="lab">Düzen</div>${seg('layout',[['sq','Kare'],['wide','Geniş']])}<div class="lab">Boyut</div>${seg('size',[['s','Küçük'],['m','Orta'],['l','Büyük']])}<div class="lab">Sıra</div>${seg('asc',[['true','Eskiden yeniye'],['false','Yeniden eskiye']])}`,
+    s=>s.addEventListener('click',e=>{ const b=e.target.closest('[data-v]'); if(!b) return; const k=b.parentElement.dataset.k; S[k]=k==='asc'?b.dataset.v==='true':b.dataset.v; saveUi(); b.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b)); render(); }));
+};
 $('#favBtn').onclick=()=>{ S.favOnly=!S.favOnly; render(); };
-$('#sortBtn').onclick=()=>{ S.asc=!S.asc; saveUi(); render(); };
-$('#densBtn').onclick=()=>{ S.dens={l:'m',m:'s',s:'l'}[S.dens]||'m'; saveUi(); render(); };
+document.querySelectorAll('#proj .seg button').forEach(b=>b.onclick=()=>{ S.view=b.dataset.view; saveUi(); render(); });
 $('#refBtn').onclick=()=>load();
-$('#setBtn').onclick=()=>ask({title:'Hesap', text:`${sess?.email||''} olarak giriş yapıldı.`, ok:'Kapat', run:async()=>{},
-  extra:(box,close)=>{ const d=document.createElement('button'); d.className='danger'; d.textContent='Çıkış yap'; d.onclick=()=>{ sess=null; ls.set('ra-sess',null); ls.set('ra-cache',null); close(); showLogin(); }; box.appendChild(d); }});
-$('#pname').onclick=()=>{ const p=S.projects.get(S.cur); if(!p) return;
-  ask({title:'Proje', fields:[{id:'n',label:'Proje adı',value:p.name}], ok:'Kaydet',
-    extra:box=>{ const d=document.createElement('button'); d.className='danger'; d.textContent='Projeyi arşivden kaldır…'; d.onclick=()=>removeProject(p); box.appendChild(d); },
-    run:async v=>{ const n=v.n.trim(); if(!n) throw new Error('Bir ad yaz.'); await api.patch('projects',eq(p.id),{name:n}); p.name=n; }}); };
+$('#rightBtn').onclick=()=>{ if(S.screen==='proj') projectMenu(); else accountMenu(); };
+function accountMenu(){ openSheet(`<h3>Hesap</h3><p>${esc(sess?.email||'')}</p><button class="opt danger" id="lo"><span>Çıkış yap</span></button>`, s=>s.querySelector('#lo').onclick=()=>{ sess=null; ls.set('ra-sess',null); ls.set('ra-cache',null); closeSheet(); showLogin(); }); }
+function projectMenu(){ const p=S.projects.get(S.cur); if(!p) return;
+  openSheet(`<h3>${esc(p.name)}</h3><p>${esc(p.folder||'')}</p><button class="opt" id="pr"><span>Yeniden adlandır</span></button><button class="opt" id="ac"><span>Hesap</span><small>${esc(sess?.email||'')}</small></button><button class="opt danger" id="pd"><span>Projeyi arşivden kaldır…</span></button>`, s=>{
+    s.querySelector('#pr').onclick=()=>later(renameProject); s.querySelector('#ac').onclick=()=>later(accountMenu); s.querySelector('#pd').onclick=()=>later(()=>removeProject(p)); }); }
+$('#pname').onclick=()=>renameProject();
+function renameProject(){ const p=S.projects.get(S.cur); if(!p) return; formSheet({title:'Proje adı', fields:[{id:'n',label:'Ad',value:p.name}], ok:'Kaydet', run:async v=>{ const n=v.n.trim(); if(!n) throw new Error('Bir ad yaz.'); await api.patch('projects',eq(p.id),{name:n}); p.name=n; }}); }
 function removeProject(p){ const rs=projRenders(p.id);
-  ask({title:'Projeyi kaldır', text:`“${p.name}” ve ${rs.length} render arşivden silinecek. Mac’indeki orijinal dosyalara dokunulmaz.`, ok:'Kaldır', run:async()=>{
-    const files=rs.flatMap(r=>[r.full_path,r.thumb_path]).filter(Boolean); for (let i=0;i<files.length;i+=500) await api.rmFiles(files.slice(i,i+500));
-    await api.del('projects',eq(p.id)); S.projects.delete(p.id); for (const r of rs) S.renders.delete(r.id); for (const g of projGroups(p.id)) S.groups.delete(g.id); }}); }
-$('#main').addEventListener('click',e=>{
-  const c=e.target.closest('.card'); if(c){ openViewer(c.dataset.id); return; }
+  formSheet({title:'Projeyi kaldır', text:`“${p.name}” ve ${rs.length} render arşivden silinecek. Mac’indeki orijinal dosyalara dokunulmaz.`, ok:'Kaldır', run:async()=>{
+    const files=rs.flatMap(r=>[r.full_path,r.thumb_path]).filter(Boolean); for(let i=0;i<files.length;i+=500) await api.rmFiles(files.slice(i,i+500));
+    await api.del('projects',eq(p.id)); S.projects.delete(p.id); for(const r of rs) S.renders.delete(r.id); for(const g of projGroups(p.id)) S.groups.delete(g.id); S.screen='home'; saveUi(); }}); }
+function groupMenu(g){ const others=projGroups(g.project).filter(o=>o.id!==g.id && projRenders(g.project).some(r=>r.grp===o.id));
+  openSheet(`<h3>${esc(g.name)}</h3><button class="opt" id="gr"><span>Yeniden adlandır</span></button>${others.length?`<div class="lab">Şu açıyla birleştir</div>${others.map(o=>`<button class="opt" data-m="${esc(o.id)}"><span>${esc(o.name)}</span><small>${projRenders(g.project).filter(r=>r.grp===o.id).length} render</small></button>`).join('')}`:''}`, s=>{
+    s.querySelector('#gr').onclick=()=>later(()=>formSheet({title:'Açı adı', fields:[{id:'n',label:'Ad',value:g.name}], ok:'Kaydet', run:async v=>{ const n=v.n.trim(); if(!n) throw new Error('Bir ad yaz.'); await api.patch('groups',eq(g.id),{name:n}); g.name=n; }}));
+    s.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{ const to=S.groups.get(b.dataset.m); later(()=>formSheet({title:'Açıları birleştir', text:`“${g.name}” içindeki renderlar “${to.name}” açısına taşınacak.`, ok:'Birleştir', run:async()=>{
+      await api.patch('renders','grp=eq.'+encodeURIComponent(g.id),{grp:to.id}); await api.del('groups',eq(g.id)); for(const r of S.renders.values()) if(r.grp===g.id) r.grp=to.id; S.groups.delete(g.id); }})); }); }); }
+$('#pbody').addEventListener('click',e=>{ const t=e.target.closest('.t'); if(t){ openViewer(t.dataset.id); return; }
   const a=e.target.closest('[data-act]'); if(!a) return; const g=S.groups.get(a.dataset.g);
-  if (a.dataset.act==='rename'&&g) ask({title:'Kamera açısını adlandır', fields:[{id:'n',label:'Ad',value:g.name}], ok:'Kaydet', run:async v=>{ const n=v.n.trim(); if(!n) throw new Error('Bir ad yaz.'); await api.patch('groups',eq(g.id),{name:n}); g.name=n; }});
-  if (a.dataset.act==='cmp'&&g){ const items=projRenders(g.project).filter(r=>r.grp===g.id).sort(byDate(1)); openCompare(items, items[0].id, items[items.length-1].id); }
-});
-$('#main').addEventListener('change',e=>{ const s=e.target.closest('select[data-act=merge]'); if(!s||!s.value) return; const from=S.groups.get(s.dataset.g), to=S.groups.get(s.value); s.value=''; if(!from||!to) return;
-  ask({title:'Açıları birleştir', text:`“${from.name}” içindeki renderlar “${to.name}” açısına taşınacak.`, ok:'Birleştir', run:async()=>{
-    await api.patch('renders','grp=eq.'+encodeURIComponent(from.id),{grp:to.id}); await api.del('groups',eq(from.id));
-    for (const r of S.renders.values()) if (r.grp===from.id) r.grp=to.id; S.groups.delete(from.id); }}); });
+  if(a.dataset.act==='gmenu'&&g) groupMenu(g);
+  if(a.dataset.act==='cmp'){ const items=projRenders(S.cur).filter(r=>a.dataset.g?r.grp===a.dataset.g:!S.groups.has(r.grp)).sort(byDate(1)); openCompare(items,items[0].id,items[items.length-1].id); } });
+
+/* ---------- edits ---------- */
+async function edit(fn,undo){ try { await fn(); } catch(e){ if(undo) undo(); render(); banner('Kaydedilemedi: '+e.message); } }
+async function newGroup(pid){ const n=1+Math.max(0,...projGroups(pid).map(g=>g.n||0)); const g={id:'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),project:pid,n,name:'Camera '+n,created:Date.now()}; await api.insert('groups',g); S.groups.set(g.id,g); return g.id; }
 
 /* ---------- viewer ---------- */
 const V={open:false,i:0,s:1,x:0,y:0,ptr:new Map(),st:null,lastTap:0,moved:false,t0:0,blobs:new Map()};
-const vimg=$('#vimg'), stage=$('#vstage');
-let infoInit=false;
+const vimg=$('#vimg'), stage=$('#vstage'); let infoInit=false;
 function openViewer(id){ if(!infoInit){ infoInit=true; if(innerWidth<700){ $('#vinfo').hidden=true; $('#vinfoBtn').setAttribute('aria-pressed','false'); } }
-  V.i=Math.max(0,listIds.indexOf(id)); V.open=true; $('#viewer').hidden=false; document.body.style.overflow='hidden'; history.pushState({v:1},''); show(); }
-function closeViewer(fromPop){ if(!V.open) return; V.open=false; $('#viewer').hidden=true; document.body.style.overflow=''; if(!fromPop && history.state?.v) history.back(); }
-addEventListener('popstate',()=>{ if(!$('#cmp').hidden){ closeCompare(true); return; } closeViewer(true); });
+  V.i=Math.max(0,listIds.indexOf(id)); V.open=true; $('#viewer').hidden=false; history.pushState({v:1},''); show(); }
+function closeViewer(fromPop){ if(!V.open) return; V.open=false; $('#viewer').hidden=true; if(!fromPop&&history.state?.v) popBack(); }
 const cur=()=>S.renders.get(listIds[V.i]);
 const apply=()=>{ vimg.style.transform=`translate(${V.x}px,${V.y}px) scale(${V.s})`; };
 const reset=()=>{ V.s=1; V.x=0; V.y=0; apply(); };
-async function show(){
-  const r=cur(); if(!r){ closeViewer(); return; } V.cid=r.id; reset();
-  vimg.src=url(r.thumb_path); drawInfo();
+async function show(){ const r=cur(); if(!r){ closeViewer(); return; } V.cid=r.id; reset(); vimg.src=url(r.thumb_path); drawInfo();
   const near=[-1,0,1].map(d=>S.renders.get(listIds[V.i+d])).filter(Boolean);
-  try { await signPaths(near.map(n=>n.full_path)); } catch(e){ return; }
-  if (cur()?.id!==r.id) return;
+  try { await signPaths(near.map(n=>n.full_path)); } catch(e){ return; } if(cur()?.id!==r.id) return;
   const full=new Image(); full.onload=()=>{ if(cur()?.id===r.id) vimg.src=full.src; }; full.src=url(r.full_path);
-  for (const n of near) if (n.id!==r.id){ const im=new Image(); im.src=url(n.full_path); }
-  prepBlob(r);
-}
-function prepBlob(r){ if (V.blobs.has(r.id)) return V.blobs.get(r.id); const e={ready:false,file:null};
-  e.p=fetch(url(r.full_path)).then(x=>{ if(!x.ok) throw new Error(x.status); return x.blob(); }).then(b=>{ e.file=new File([b], r.name.replace(/\.\w+$/,'')+'.jpg', {type:'image/jpeg'}); e.ready=true; if(cur()?.id===r.id) $('#vsave').textContent='⤓'; }).catch(()=>{ V.blobs.delete(r.id); });
-  V.blobs.set(r.id,e); if (V.blobs.size>6) V.blobs.delete(V.blobs.keys().next().value); return e; }
+  for(const n of near) if(n.id!==r.id){ const im=new Image(); im.src=url(n.full_path); } prepBlob(r); }
+function prepBlob(r){ if(V.blobs.has(r.id)) return V.blobs.get(r.id); const e={ready:false,file:null};
+  e.p=fetch(url(r.full_path)).then(x=>{ if(!x.ok) throw new Error(x.status); return x.blob(); }).then(b=>{ e.file=new File([b],r.name.replace(/\.\w+$/,'')+'.jpg',{type:'image/jpeg'}); e.ready=true; }).catch(()=>{ V.blobs.delete(r.id); });
+  V.blobs.set(r.id,e); if(V.blobs.size>6) V.blobs.delete(V.blobs.keys().next().value); return e; }
 $('#vsave').onclick=()=>{ const r=cur(); if(!r) return; const e=prepBlob(r);
-  if (!e.ready){ $('#vsave').textContent='…'; banner('Görsel hazırlanıyor, bir saniye sonra tekrar dokun.'); return; }
-  if (navigator.canShare && navigator.canShare({files:[e.file]})){ navigator.share({files:[e.file]}).catch(()=>{}); return; }
+  if(!e.ready){ banner('Görsel hazırlanıyor, bir saniye sonra tekrar dokun.'); return; }
+  if(navigator.canShare&&navigator.canShare({files:[e.file]})){ navigator.share({files:[e.file]}).catch(()=>{}); return; }
   const a=document.createElement('a'); a.href=URL.createObjectURL(e.file); a.download=e.file.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000); };
-function drawInfo(){
-  const r=cur(); if(!r) return;
-  $('#vtitle').innerHTML=`<b>${esc(r.camera||r.name)}</b> · ${V.i+1} / ${listIds.length}`;
+function drawInfo(){ const r=cur(); if(!r) return;
+  $('#vtitle').innerHTML=`<b>${esc(r.camera||r.name)}</b> · ${V.i+1}/${listIds.length}`;
   $('#vfav').setAttribute('aria-pressed',!!r.fav);
-  const mates=projRenders(r.project).filter(x=>x.grp===r.grp && r.grp); $('#vcmp').hidden=mates.length<2;
-  const gs=projGroups(r.project), ue=r.software==='Unreal';
-  const rows=[['Program',`<span class="sw ${ue?'ue':''}">${esc(r.software||'?')}</span> ${esc(r.version||'')}`],['Tarih',esc(DT.format(toDate(r)))],
-    r.blend&&['Sahne dosyası',esc(r.blend)], r.camera&&['Kamera',esc(r.camera)], r.frame&&['Frame',esc(r.frame)], r.w&&['Çözünürlük',`${r.w} × ${r.h}`],
-    r.renderTime&&['Render süresi',esc(dur(secs(r.renderTime)))], r.samples&&['Samples',esc(r.samples)], r.lens&&['Lens',esc(r.lens)+' mm'], ['Dosya',esc(r.name)]].filter(Boolean);
-  $('#vinfo').innerHTML=`<dl>${rows.map(x=>`<dt>${x[0]}</dt><dd>${x[1]}</dd>`).join('')}</dl><select id="vgroup" aria-label="Kamera açısı">${gs.map(g=>`<option value="${esc(g.id)}"${g.id===r.grp?' selected':''}>Açı: ${esc(g.name)}</option>`).join('')}${gs.some(g=>g.id===r.grp)?'':'<option selected value="">Gruplanmamış</option>'}<option value="__new">+ Yeni açı olarak ayır</option></select>`;
-  $('#vgroup').onchange=e=>{ const v=e.target.value; if(!v) return; const old=r.grp;
-    edit(async()=>{ const gid=v==='__new'?await newGroup(r.project):v; await api.patch('renders',eq(r.id),{grp:gid}); r.grp=gid; render(); }, ()=>{ r.grp=old; }); };
-}
+  $('#vcmp').hidden=!r.grp||projRenders(r.project).filter(x=>x.grp===r.grp).length<2;
+  const g=S.groups.get(r.grp), ue=r.software==='Unreal';
+  const rows=[['Program',`<span class="sw ${ue?'ue':''}">${esc(r.software||'?')}</span> ${esc(r.version||'')}`],['Tarih',esc(DT.format(toDate(r)))],r.blend&&['Sahne',esc(r.blend)],r.camera&&['Kamera',esc(r.camera)],r.frame&&['Frame',esc(r.frame)],r.w&&['Çözünürlük',`${r.w} × ${r.h}`],r.renderTime&&['Render süresi',esc(dur(secs(r.renderTime)))],r.samples&&['Samples',esc(r.samples)],r.lens&&['Lens',esc(r.lens)+' mm'],['Dosya',esc(r.name)]].filter(Boolean);
+  $('#vinfo').innerHTML=`<dl>${rows.map(x=>`<dt>${x[0]}</dt><dd>${x[1]}</dd>`).join('')}</dl><button class="btn gbtn" id="vgroup"><span>Açı: ${esc(g?.name||'Gruplanmamış')}</span><small>Değiştir</small></button>`;
+  $('#vgroup').onclick=()=>{ const gs=projGroups(r.project);
+    openSheet(`<h3>Kamera açısı</h3>${gs.map(x=>`<button class="opt" data-g="${esc(x.id)}"><span>${esc(x.name)}</span>${x.id===r.grp?'<small>Şu an</small>':''}</button>`).join('')}<button class="opt" data-g="__new"><span>+ Yeni açı olarak ayır</span></button>`, s=>s.addEventListener('click',e=>{ const b=e.target.closest('[data-g]'); if(!b) return; const v=b.dataset.g, old=r.grp; closeSheet();
+      edit(async()=>{ const gid=v==='__new'?await newGroup(r.project):v; await api.patch('renders',eq(r.id),{grp:gid}); r.grp=gid; render(); drawInfo(); },()=>{ r.grp=old; }); })); }; }
 function nav(d){ const n=V.i+d; if(n<0||n>=listIds.length) return; V.i=n; show(); }
-function toggleFav(){ const r=cur(); if(!r) return; r.fav=!r.fav; render(); drawInfo(); edit(()=>api.patch('renders',eq(r.id),{fav:r.fav}), ()=>{ r.fav=!r.fav; }); }
+function toggleFav(){ const r=cur(); if(!r) return; r.fav=!r.fav; render(); drawInfo(); edit(()=>api.patch('renders',eq(r.id),{fav:r.fav}),()=>{ r.fav=!r.fav; }); }
 $('#vclose').onclick=()=>closeViewer(); $('#vprev').onclick=()=>nav(-1); $('#vnext').onclick=()=>nav(1); $('#vfav').onclick=toggleFav;
 $('#vinfoBtn').onclick=()=>{ const i=$('#vinfo'); i.hidden=!i.hidden; $('#vinfoBtn').setAttribute('aria-pressed',!i.hidden); };
-$('#vcmp').onclick=()=>{ const r=cur(); const items=projRenders(r.project).filter(x=>x.grp===r.grp).sort(byDate(1)); const k=items.findIndex(x=>x.id===r.id);
-  const other=items[k>0?k-1:k+1]; openCompare(items, k>0?other.id:r.id, k>0?r.id:other.id); };
-document.addEventListener('keydown',e=>{ if(!$('#modal').hidden) return; if(!$('#cmp').hidden){ if(e.key==='Escape') closeCompare(); return; } if(!V.open) return;
+$('#vcmp').onclick=()=>{ const r=cur(); const items=projRenders(r.project).filter(x=>x.grp===r.grp).sort(byDate(1)); const k=items.findIndex(x=>x.id===r.id); const o=items[k>0?k-1:k+1]; openCompare(items,k>0?o.id:r.id,k>0?r.id:o.id); };
+document.addEventListener('keydown',e=>{ if(!$('#sheetw').hidden){ if(e.key==='Escape') closeSheet(); return; } if(!$('#cmp').hidden){ if(e.key==='Escape') closeCompare(); return; } if(!V.open) return;
   if(e.key==='Escape') closeViewer(); else if(e.key==='ArrowLeft') nav(-1); else if(e.key==='ArrowRight') nav(1); else if(e.key==='f') toggleFav(); else if(e.key==='i') $('#vinfoBtn').click(); else if(e.key==='0') reset(); });
-function clampPan(){ const w=stage.clientWidth,h=stage.clientHeight,iw=w*V.s,ih=h*V.s,mx=Math.max(0,(iw-w)/2),my=Math.max(0,(ih-h)/2); V.x=Math.min(mx,Math.max(-mx,V.x)); V.y=Math.min(my,Math.max(-my,V.y)); }
-function zoomAt(cx,cy,s2){ const rc=stage.getBoundingClientRect(), px=cx-rc.left-rc.width/2, py=cy-rc.top-rc.height/2; s2=Math.min(10,Math.max(1,s2));
-  V.x=px-(px-V.x)*(s2/V.s); V.y=py-(py-V.y)*(s2/V.s); V.s=s2; if(V.s===1){V.x=0;V.y=0;} clampPan(); apply(); }
+function clampPan(){ const w=stage.clientWidth,h=stage.clientHeight,mx=Math.max(0,(w*V.s-w)/2),my=Math.max(0,(h*V.s-h)/2); V.x=Math.min(mx,Math.max(-mx,V.x)); V.y=Math.min(my,Math.max(-my,V.y)); }
+function zoomAt(cx,cy,s2){ const rc=stage.getBoundingClientRect(), px=cx-rc.left-rc.width/2, py=cy-rc.top-rc.height/2; s2=Math.min(10,Math.max(1,s2)); V.x=px-(px-V.x)*(s2/V.s); V.y=py-(py-V.y)*(s2/V.s); V.s=s2; if(V.s===1){V.x=0;V.y=0;} clampPan(); apply(); }
 stage.addEventListener('pointerdown',e=>{ stage.setPointerCapture(e.pointerId); V.ptr.set(e.pointerId,{x:e.clientX,y:e.clientY}); const pts=[...V.ptr.values()]; V.moved=false; V.t0=performance.now();
   V.st={s:V.s,x:V.x,y:V.y,p:pts.map(p=>({...p})),d:pts.length===2?Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y):0}; });
 stage.addEventListener('pointermove',e=>{ if(!V.ptr.has(e.pointerId)) return; V.ptr.set(e.pointerId,{x:e.clientX,y:e.clientY}); const pts=[...V.ptr.values()], st=V.st;
-  if (pts.length===2&&st.d){ V.moved=true; const d=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y); V.s=st.s; V.x=st.x; V.y=st.y; zoomAt((pts[0].x+pts[1].x)/2,(pts[0].y+pts[1].y)/2,st.s*d/st.d); return; }
-  if (pts.length===1){ const dx=pts[0].x-st.p[0].x, dy=pts[0].y-st.p[0].y; if(Math.hypot(dx,dy)>6) V.moved=true;
-    if (V.s>1){ V.x=st.x+dx; V.y=st.y+dy; clampPan(); apply(); } else vimg.style.transform=`translate(${dx}px,${Math.max(0,dy)}px)`; } });
+  if(pts.length===2&&st.d){ V.moved=true; const d=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y); V.s=st.s; V.x=st.x; V.y=st.y; zoomAt((pts[0].x+pts[1].x)/2,(pts[0].y+pts[1].y)/2,st.s*d/st.d); return; }
+  if(pts.length===1){ const dx=pts[0].x-st.p[0].x, dy=pts[0].y-st.p[0].y; if(Math.hypot(dx,dy)>6) V.moved=true;
+    if(V.s>1){ V.x=st.x+dx; V.y=st.y+dy; clampPan(); apply(); } else vimg.style.transform=`translate(${dx}px,${Math.max(0,dy)}px)`; } });
 const endPtr=e=>{ if(!V.ptr.has(e.pointerId)) return; const was=V.ptr.size, st=V.st, p=V.ptr.get(e.pointerId); V.ptr.delete(e.pointerId);
-  if (was===1&&st&&st.p.length===1){ const dx=p.x-st.p[0].x, dy=p.y-st.p[0].y;
-    if (V.s===1){ if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)){ apply(); nav(dx<0?1:-1); return; } if(dy>110&&dy>Math.abs(dx)){ closeViewer(); return; } apply(); }
-    if (!V.moved&&performance.now()-V.t0<300){ const now=performance.now();
-      if (now-V.lastTap<320){ V.lastTap=0; clearTimeout(V.tapT); zoomAt(p.x,p.y,V.s>1?1:3); } else { V.lastTap=now; V.tapT=setTimeout(()=>$('#viewer').classList.toggle('off'),330); } } }
+  if(was===1&&st&&st.p.length===1){ const dx=p.x-st.p[0].x, dy=p.y-st.p[0].y;
+    if(V.s===1){ if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)){ apply(); nav(dx<0?1:-1); return; } if(dy>110&&dy>Math.abs(dx)){ closeViewer(); return; } apply(); }
+    if(!V.moved&&performance.now()-V.t0<300){ const now=performance.now(); if(now-V.lastTap<320){ V.lastTap=0; clearTimeout(V.tapT); zoomAt(p.x,p.y,V.s>1?1:3); } else { V.lastTap=now; V.tapT=setTimeout(()=>$('#viewer').classList.toggle('off'),330); } } }
   V.st=V.ptr.size?{s:V.s,x:V.x,y:V.y,p:[...V.ptr.values()].map(q=>({...q})),d:0}:null; };
 stage.addEventListener('pointerup',endPtr); stage.addEventListener('pointercancel',endPtr);
 stage.addEventListener('wheel',e=>{ e.preventDefault(); if(e.ctrlKey) zoomAt(e.clientX,e.clientY,V.s*Math.exp(-e.deltaY*0.01)); else if(V.s>1){ V.x-=e.deltaX; V.y-=e.deltaY; clampPan(); apply(); } },{passive:false});
 
-/* ---------- compare (before / after slider) ---------- */
+/* ---------- compare ---------- */
 const C={items:[],a:null,b:null,side:'a',x:50};
-async function openCompare(items,a,b){ C.items=items; C.a=a; C.b=b; C.side='a'; C.x=50; $('#cmp').hidden=false; document.body.style.overflow='hidden'; history.pushState({c:1},''); await drawCompare(); }
-function closeCompare(fromPop){ if($('#cmp').hidden) return; $('#cmp').hidden=true; if(!V.open) document.body.style.overflow=''; if(!fromPop&&history.state?.c) history.back(); }
-async function drawCompare(){
-  const A=S.renders.get(C.a), B=S.renders.get(C.b); if(!A||!B) return;
-  $('#cstage').style.setProperty('--x',C.x+'%');
+function openCompare(items,a,b){ C.items=items; C.a=a; C.b=b; C.side='a'; C.x=50; $('#cmp').hidden=false; history.pushState({c:1},''); drawCompare(); }
+function closeCompare(fromPop){ if($('#cmp').hidden) return; $('#cmp').hidden=true; if(!fromPop&&history.state?.c) popBack(); }
+function fitBox(){ const A=S.renders.get(C.a), B=S.renders.get(C.b), st=$('#cstage'), bx=$('#cbox'); if(!A) return;
+  const ar=Math.max(A.w/A.h||16/9, B?(B.w/B.h||16/9):0), W=st.clientWidth, H=st.clientHeight; let w=W, h=W/ar; if(h>H){ h=H; w=H*ar; } bx.style.width=Math.round(w)+'px'; bx.style.height=Math.round(h)+'px'; }
+addEventListener('resize',()=>{ if(!$('#cmp').hidden) fitBox(); });
+async function drawCompare(){ const A=S.renders.get(C.a), B=S.renders.get(C.b); if(!A||!B) return;
+  fitBox(); $('#cbox').style.setProperty('--x',C.x+'%');
   $('#ctitle').innerHTML=`<b>${esc(S.groups.get(A.grp)?.name||'Karşılaştır')}</b>`;
   $('#clA').textContent=MON.format(toDate(A)); $('#clB').textContent=MON.format(toDate(B));
   document.querySelectorAll('#cmp .seg button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.side===C.side));
   $('#cstrip').innerHTML=C.items.map(r=>`<button data-id="${esc(r.id)}" ${r.id===C.a?'data-s="a"':r.id===C.b?'data-s="b"':''} aria-label="${esc(DT.format(toDate(r)))}"><img src="${esc(url(r.thumb_path))}" alt="">${r.id===C.a?'<i>Sol</i>':r.id===C.b?'<i>Sağ</i>':''}</button>`).join('');
-  for (const [el,r] of [[$('#cA'),A],[$('#cB'),B]]){ if (el.dataset.id!==r.id){ el.dataset.id=r.id; el.src=url(r.thumb_path); } }
+  for(const [el,r] of [[$('#cA'),A],[$('#cB'),B]]) if(el.dataset.id!==r.id){ el.dataset.id=r.id; el.src=url(r.thumb_path); }
   try { await signPaths([A.full_path,B.full_path]); } catch(e){ return; }
-  for (const [el,r] of [[$('#cA'),A],[$('#cB'),B]]){ const im=new Image(); im.onload=()=>{ if(el.dataset.id===r.id) el.src=im.src; }; im.src=url(r.full_path); }
-}
+  for(const [el,r] of [[$('#cA'),A],[$('#cB'),B]]){ const im=new Image(); im.onload=()=>{ if(el.dataset.id===r.id) el.src=im.src; }; im.src=url(r.full_path); } }
 $('#cclose').onclick=()=>closeCompare();
 $('#cswap').onclick=()=>{ [C.a,C.b]=[C.b,C.a]; drawCompare(); };
 document.querySelectorAll('#cmp .seg button').forEach(b=>b.onclick=()=>{ C.side=b.dataset.side; drawCompare(); });
 $('#cstrip').addEventListener('click',e=>{ const b=e.target.closest('[data-id]'); if(!b) return; const id=b.dataset.id;
-  if (C.side==='a'){ if(id===C.b) C.b=C.a; C.a=id; C.side='b'; } else { if(id===C.a) C.a=C.b; C.b=id; } drawCompare(); });
+  if(C.side==='a'){ if(id===C.b) C.b=C.a; C.a=id; C.side='b'; } else { if(id===C.a) C.a=C.b; C.b=id; } drawCompare(); });
 const cst=$('#cstage'); let cdrag=false;
-const cset=e=>{ const rc=cst.getBoundingClientRect(); C.x=Math.min(100,Math.max(0,(e.clientX-rc.left)/rc.width*100)); cst.style.setProperty('--x',C.x+'%'); };
+const cset=e=>{ const rc=$('#cbox').getBoundingClientRect(); C.x=Math.min(100,Math.max(0,(e.clientX-rc.left)/rc.width*100)); $('#cbox').style.setProperty('--x',C.x+'%'); };
 cst.addEventListener('pointerdown',e=>{ cdrag=true; cst.setPointerCapture(e.pointerId); cset(e); });
 cst.addEventListener('pointermove',e=>{ if(cdrag) cset(e); });
 cst.addEventListener('pointerup',()=>{ cdrag=false; }); cst.addEventListener('pointercancel',()=>{ cdrag=false; });
 
 /* ---------- boot ---------- */
-function startApp(){ $('#login').hidden=true; $('#top').hidden=false; $('#main').hidden=false;
-  const c=ls.get('ra-cache',null); if (c){ S.projects=new Map(c.ps.map(p=>[p.id,p])); S.groups=new Map(c.gs.map(g=>[g.id,g])); S.renders=new Map(c.rs.map(r=>[r.id,flat(r)])); S.loadedAt=1; }
+function startApp(){ $('#login').hidden=true; $('#top').hidden=false;
+  const c=ls.get('ra-cache',null); if(c){ S.projects=new Map(c.ps.map(p=>[p.id,p])); S.groups=new Map(c.gs.map(g=>[g.id,g])); S.renders=new Map(c.rs.map(r=>[r.id,flat(r)])); S.loadedAt=1; }
+  if(S.screen==='proj'){ history.replaceState({},''); history.pushState({p:1},''); }
   draw(); load(!!c); }
-document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible' && sess && Date.now()-S.loadedAt>60000) load(true); });
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
-if (sess && CFG.url && CFG.key) startApp(); else showLogin();
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'&&sess&&Date.now()-S.loadedAt>60000) load(true); });
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(sess&&CFG.url&&CFG.key) startApp(); else showLogin();
 }
 </script>
 </body>
